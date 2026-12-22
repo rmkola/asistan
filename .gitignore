@@ -1,0 +1,48 @@
+# bagimliliklar
+node_modules/
+.pnpm-store/
+
+# derleme ciktilari
+dist/
+build/
+out/
+*.tsbuildinfo
+coverage/
+
+# ortam dosyalari (sirlar repoya girmez)
+.env
+.env.*
+!.env.example
+apps/*/.env
+apps/*/.env.*
+!apps/*/.env.example
+
+# expo / react native
+.expo/
+.expo-shared/
+.expo-export-check/
+apps/mobile/android/
+apps/mobile/ios/
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# next.js
+.next/
+apps/web/.next/
+apps/web/next-env.d.ts
+
+# supabase gecici
+supabase/.temp/
+supabase/.branches/
+.supabase/
+
+# editör / isletim sistemi
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

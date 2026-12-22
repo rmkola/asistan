@@ -1,0 +1,23 @@
+{
+  "name": "asistan",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Esnaf ve ustalar icin yapay zeka destekli sesli kisisel asistan ve on muhasebe uygulamasi",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:packages": "tsc -p packages/core/tsconfig.json && tsc -p packages/ai/tsconfig.json",
+    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/ai/tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
