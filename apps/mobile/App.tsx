@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ShareIntentProvider, useShareIntent } from 'expo-share-intent';
 import type { Session } from '@supabase/supabase-js';
@@ -63,6 +63,50 @@ function Root() {
       }
     });
     return () => sub.subscription.unsubscribe();
+  }, []);
+
+  // E-posta giris baglantisi (asistan://login-callback#access_token=... veya ?token_hash=... / ?code=...)
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+
+    async function handleAuthUrl(url: string | null | undefined) {
+      if (!url || !url.startsWith('asistan://login-callback')) return;
+      try {
+        const hashIdx = url.indexOf('#');
+        const hash = new URLSearchParams(hashIdx >= 0 ? url.slice(hashIdx + 1) : '');
+        const query = new URLSearchParams((hashIdx >= 0 ? url.slice(0, hashIdx) : url).split('?')[1] ?? '');
+
+        const accessToken = hash.get('access_token');
+        const refreshToken = hash.get('refresh_token');
+        if (accessToken && refreshToken) {
+          const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+          if (error) throw error;
+          return;
+        }
+        const tokenHash = query.get('token_hash');
+        const type = query.get('type');
+        if (tokenHash && type) {
+          const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as 'email' | 'magiclink' | 'signup' });
+          if (error) throw error;
+          return;
+        }
+        const code = query.get('code');
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+        }
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : 'Giris baglantisi dogrulanamadi. Yeni kod isteyin.');
+      }
+    }
+
+    void Linking.getInitialURL().then((u) => void handleAuthUrl(u));
+    const sub = Linking.addEventListener('url', ({ url }) => void handleAuthUrl(url));
+    return () => {
+      active = false;
+      sub.remove();
+    };
   }, []);
 
   // Paylas -> Asistan: gelen metni kaydet ve Mesajlar sekmesini ac

@@ -4,6 +4,29 @@
 -- security definer'dir ve kendi yetki kontrollerini yapar.
 -- =====================================================================
 
+-- Cari bakiye gorunumu (SQL fonksiyonlari asagida kullandigi icin once tanimlanir).
+-- Pozitif = musteri bize borclu, negatif = biz tedarikciye borcluyuz.
+-- RLS cagiran kullanicinin transactions politikalarina gore uygulanir.
+create or replace view public.customer_balances
+with (security_invoker = true) as
+select
+  t.tenant_id,
+  t.customer_supplier_id,
+  sum(
+    (case when t.is_reversal then -1 else 1 end) *
+    (case
+       when t.type = 'sale' and t.method = 'credit' then t.amount_kurus
+       when t.type = 'purchase' and t.method = 'credit' then -t.amount_kurus
+       when t.type = 'collection' then -t.amount_kurus
+       when t.type = 'payment' then t.amount_kurus
+       else 0
+     end)
+  )::bigint as balance_kurus
+from public.transactions t
+where t.customer_supplier_id is not null
+  and t.is_cancelled = false
+group by t.tenant_id, t.customer_supplier_id;
+
 -- ---------- oturum yardimcilari ----------
 create or replace function public.current_tenant_id()
 returns uuid

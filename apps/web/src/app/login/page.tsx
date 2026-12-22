@@ -82,12 +82,15 @@ export default function LoginPage() {
             </Button>
           ) : (
             <>
-              <Banner kind="success">{email} adresine giris kodu gonderildi. Kodu girin ya da e-postadaki baglantiya tiklayin.</Banner>
-              <Field label="Dogrulama kodu">
-                <input className={inputClass} value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} placeholder="123456" />
+              <Banner kind="success">
+                {email} adresine giris baglantisi gonderildi. E-postadaki baglantiya tiklayin; bu sekmeye otomatik giris yapilir. Ayrica
+                kod da geldiyse asagiya girebilirsiniz.
+              </Banner>
+              <Field label="Dogrulama kodu (geldiyse)">
+                <input className={inputClass} value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={8} placeholder="123456" />
               </Field>
               <Button onClick={() => void verify()} disabled={busy} className="w-full">
-                {busy ? "Dogrulaniyor..." : "Giris yap"}
+                {busy ? "Dogrulaniyor..." : "Kod ile giris yap"}
               </Button>
               <button type="button" className="w-full text-xs font-semibold text-teal-700" onClick={() => { setSent(false); setCode(""); setError(null); }}>
                 E-postayi degistir

@@ -22,18 +22,23 @@ npm test                    # 80 birim testi
    - service_role key (SUPABASE_SERVICE_ROLE_KEY) - **gizli tutun**
    - Database connection string (SUPABASE_DB_URL)
 3. Authentication > Providers:
-   - Phone: etkinlestirin (SMS saglayici: Twilio/MessageBird vb. ucretli olabilir). Test icin Email daha pratiktir.
+   - Phone: etkinlestirin (SMS saglayici: Twilio/MessageBird vb. ucretli olabilir). SMS saglayici tanimli degilse telefon ile giris calismaz; e-posta ile giris kullanilabilir.
    - Email: etkinlestirin; mobil ve web ayni hesabi kullanir.
    - URL Configuration: Site URL = web panelinizin adresi (yerelde `http://localhost:3000`), Redirect URLs: `http://localhost:3000/**`.
-   - Email OTP icin e-posta sablonunda 6 haneli kod (`{{ .Token }}`) bulundugu surece web/mobil kodu girebilir. Yalnizca baglanti geliyorsa e-postadaki baglantiyla web paneline girip oturum acilir.
+   - **Ucretsiz planda e-posta sablonu degistirilemez** (ozel SMTP gerekir). Varsayilan e-posta bir giris baglantisidir (`{{ .ConfirmationURL }}`); 6 haneli kod icermez. Uygulama bu durumu destekler: web'de baglanti ayni tarayicida acilip oturum kendiliginden baslar; mobilde baglanti `asistan://login-callback` semasina yonlendirilir ve uygulama oturumu acar (`emailRedirectTo`). Ozel SMTP/Twilio tanimlanirsa kod girisi de ayni ekrandan calisir.
 
 ## 3. Semayi Uygulama
 ```powershell
 npx supabase login
 npx supabase link --project-ref <proje-ref>
-npx supabase db push
+npx supabase db push --remote
 ```
-Bu komut `supabase/migrations/0001..0006` dosyalarini uygular: sema, RPC'ler, view'lar, RLS politikalar, tetikleyiciler.
+Bu komut `supabase/migrations/0001..0009` dosyalarini uygular: sema, RPC'ler, view'lar, RLS politikalar, tetikleyiciler, tablo/rol GRANT'leri ve denetim tetikleyici duzeltmesi.
+
+Notlar:
+- `0002` icindeki `customer_balances` view'i, SQL fonksiyonlari onu kullandigi icin view dosyasindan once tanimlanir.
+- `0007`/`0008`: Bu projede `authenticated` ve `service_role` rolleri public semadaki tablolara otomatik yetki almadigi icin acik GRANT'ler gerekir. RLS gercek erisim sinirini olusturmaya devam eder.
+- `0009`: Isletme silinirken cascade tetikleyicilerinin audit_logs'a yazip FK hatasi vermesini onler.
 
 ### Ilk sahip hesabi
 Uygulamayi acip e-posta (veya telefon) ile giris yapin. Ilk girisinizde "Isletmeni tanimlayalim" ekrani gelir; isletme adini girince `create_tenant` RPC'si sizi `owner` olarak ekler. Web panele de ayni e-posta ile (e-posta ile giris yapmadiysaniz once mobilde e-posta OTP'yi bir kez dogrulayin veya ekip sayfasindan e-posta daveti ekleyin) girersiniz.
@@ -56,7 +61,7 @@ Gerekli secrets:
   Bu anahtar degisirse kayitli BYOK ve IMAP sifreleri cozulemez; guvenli saklayin.
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` Edge Function ortaminda otomatik bulunur (Supabase saglar). Gerekirse `secrets set` ile ayrica ekleyin.
 
-Not: `ai-gateway` ayni zamanda `quota`, `set_byok`, `delete_byok`, `list_byok` islemlerini de sunar. `ai_budgets` tablosuna web panelden gunluk/aylik token limiti girilmezse butce sinirsizdir (saglayici kotasi yine uygulanir).
+Not: `ai-gateway` ayni zamanda `quota`, `set_byok`, `delete_byok`, `list_byok` islemlerini de sunar. `ai_budgets` tablosuna web panelden gunluk/aylik token limiti girilmezse butce sinirsizdir (saglayici kotasi yine uygulanir). En az bir AI saglayici anahtari (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY` veya `LOCAL_AI_BASE_URL`) ya da web panelden BYOK anahtari tanimlanmadan asistan komutlari 503 "Yapilandirilmis AI saglayicisi yok" doner. Gemini ucretsiz katmanla test icin uygun bir baslangictir.
 
 ## 5. Mobil Uygulama (apps/mobile)
 ```powershell

@@ -36,9 +36,12 @@ export function AuthScreen() {
         setInfo('Dogulama kodu gonderildi.');
       } else {
         if (!email.includes('@')) throw new Error('Gecerli bir e-posta girin.');
-        const { error: err } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+        const { error: err } = await supabase.auth.signInWithOtp({
+          email: email.trim(),
+          options: { shouldCreateUser: true, emailRedirectTo: 'asistan://login-callback' },
+        });
         if (err) throw err;
-        setInfo('Giris baglantisi/kodu e-postaniza gonderildi.');
+        setInfo('Giris baglantisi e-postaniza gonderildi. E-postadaki baglantiya tiklayin (uygulama otomatik acilir). Kod da geldiyse asagiya girebilirsiniz.');
       }
       setSent(true);
     } catch (err) {
@@ -52,7 +55,7 @@ export function AuthScreen() {
     setError(null);
     setBusy(true);
     try {
-      if (code.trim().length < 6) throw new Error('6 haneli kodu girin.');
+      if (code.trim().length < 6) throw new Error('E-postadaki baglantiya tiklayin veya gelen kodu girin.');
       const payload =
         mode === 'phone'
           ? { phone: normalizePhone(phone), token: code.trim(), type: 'sms' as const }
@@ -110,12 +113,12 @@ export function AuthScreen() {
             ) : (
               <>
                 <Input
-                  label="Dogrulama kodu"
+                  label="Dogrulama kodu (geldiyse)"
                   value={code}
                   onChangeText={setCode}
                   placeholder="123456"
                   keyboardType="number-pad"
-                  maxLength={6}
+                  maxLength={8}
                 />
                 <Button title="Giris yap" onPress={verify} loading={busy} />
                 <View style={{ height: spacing(2) }} />

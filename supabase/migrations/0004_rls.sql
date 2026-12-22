@@ -428,6 +428,15 @@ begin
     v_payload := to_jsonb(new);
   end if;
 
+  -- Isletme siliniyorsa (cascade) veya artik yoksa denetim kaydi yazilmaz;
+  -- aksi halde audit_logs'un tenant_id foreign key'i silme islemini engeller.
+  if not exists (select 1 from public.tenants t where t.id = v_tenant) then
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
+    return new;
+  end if;
+
   insert into public.audit_logs(tenant_id, user_id, action, entity_type, entity_id, summary, payload)
   values (v_tenant, auth.uid(), lower(tg_table_name) || '.' || lower(tg_op), tg_table_name, v_entity,
           tg_table_name || ' ' || lower(tg_op), v_payload);

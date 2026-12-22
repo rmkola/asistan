@@ -1,27 +1,7 @@
 -- =====================================================================
 -- Asistan - 0003: Gorunumler (view) ve okuma yardimcilari
+-- Not: customer_balances gorunumu 0002'de tanimlanir (SQL fonksiyonlari onu kullanir).
 -- =====================================================================
-
--- Cari bakiye: pozitif = musteri bize borclu, negatif = biz tedarikciye borcluyuz
-create or replace view public.customer_balances
-with (security_invoker = true) as
-select
-  t.tenant_id,
-  t.customer_supplier_id,
-  sum(
-    (case when t.is_reversal then -1 else 1 end) *
-    (case
-       when t.type = 'sale' and t.method = 'credit' then t.amount_kurus
-       when t.type = 'purchase' and t.method = 'credit' then -t.amount_kurus
-       when t.type = 'collection' then -t.amount_kurus
-       when t.type = 'payment' then t.amount_kurus
-       else 0
-     end)
-  )::bigint as balance_kurus
-from public.transactions t
-where t.customer_supplier_id is not null
-  and t.is_cancelled = false
-group by t.tenant_id, t.customer_supplier_id;
 
 -- Tek cari bakiyesi (RLS'ten bagimsiz, yetki kontrollu okuma - alt kullanici da kullanabilir)
 create or replace function public.get_customer_balance(p_customer_id uuid)

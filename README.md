@@ -52,12 +52,20 @@ Kurulumun tam adimlari (Supabase projesi, migration, Edge Function secrets, mobi
 - [x] 7. Asama - Web panel (ozet, kar/zarar, satis/nakit raporlari, sabit giderler, alt kullanicilar, ekip takibi, AI kota/BYOK, Excel/PDF)
 - [x] 8. Asama - Birim testler, web uretim derlemesi, mobil bundle dogrulamasi, KVKK ve Play notlari, kurulum kilavuzu
 
+## Canli Ortam
+
+- **Supabase projesi:** `zrvzzpiztbhpwohxlpgs` (eu-west-1 / Dublin; Supabase'in bu hesap icin sectigi bolge). `0001..0009` migration'lari uygulandi.
+- **Edge Functions:** `ai-gateway` ve `mail-sync` deploy edildi. Secrets: `BYOK_ENCRYPTION_KEY`, `AI_PROVIDER_ORDER`, `DEFAULT_AI_PROVIDER`.
+- **Auth:** e-posta girisi acik (ucretsiz plan nedeniyle varsayilan sihirli baglanti akisi + uygulama tarafinda `asistan://login-callback` deep link destegi). Telefon girisi icin SMS saglayici (Twilio vb.) tanimlanmasi gerekir.
+- **AI saglayicisi:** Henuz anahtar tanimli degil; web panelden BYOK veya sunucu secrets ile en az bir anahtar eklenince komutlar calisir.
+- **Dogrulanan backend akislari (test verisiyle, sonra temizlendi):** `create_tenant`, cari/urun ekleme, `create_purchase` (ortalama maliyet), `create_sale` (stok dusumu + SMM), `record_collection`, `get_customer_balance`, `payment_balance`, `profit_loss`, `ai-gateway` (`quota`, `list_byok`, oturumsuz/anahtarsiz hata davranisi), `mail-sync` (`sync` -> aktif entegrasyon yok).
+
 ## Dogrulama Durumu
 
 - `npm test` (kok): 7 dosya, 80 test geciyor.
-- `apps/mobile`: `npx tsc --noEmit` temiz; `npx expo export --platform android` basarili (785 modul).
+- `apps/mobile`: `npx tsc --noEmit` temiz; `npx expo export --platform android` basarili.
 - `apps/web`: `npx tsc --noEmit`, `npm run lint` ve `npm run build` basarili.
-- **Canli dogrulama gerekli:** Supabase projesi/anahtarlari olmadigi icin migration'lar, Edge Functions, OTP giris akisi, sesli komut ve gercek AI cagrilari bu ortamda calistirilmadi. Supabase projesi acilip `docs/kurulum-kilavuzu.md` uygulandiginda uctan uca test edilmelidir.
+- **Cihazda test gerekli:** Gercek telefon giris/OTP e-posta teslimi, sesli komut (mikrofon izni + konusma tanima), paylasim menusu ve bildirimler native/development build ve gercek cihaz gerektirir.
 
 ## Dokumanlar
 

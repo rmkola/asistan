@@ -88,7 +88,11 @@ export async function getMyContext(userId: string): Promise<AppContext | null> {
 }
 
 export async function signInWithEmailOtp(email: string) {
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
+  const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/login` : undefined;
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: { shouldCreateUser: false, ...(redirectTo ? { emailRedirectTo: redirectTo } : {}) },
+  });
   if (error) throw pgError(error);
 }
 
